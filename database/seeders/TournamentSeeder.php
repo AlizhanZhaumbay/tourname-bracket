@@ -48,6 +48,42 @@ class TournamentSeeder extends Seeder
         $this->brackets->generateBracket($finished, SeedingMethod::RegistrationOrder);
         $this->playRound($finished, 1);
         $this->playRound($finished, 2);
+
+        $archive = [
+            ['Spring Showdown 2026', 'Counter-Strike 2', 4, [0, 1, 2, 3]],
+            ['Masters Qualifier 2026', 'Dota 2', 4, [4, 5, 6, 7]],
+            ['Night League 2026', 'Valorant', 8, [8, 9, 10, 11, 12, 13, 14, 15]],
+            ['Rookie Cup 2026', 'League of Legends', 4, [1, 3, 5, 7]],
+        ];
+
+        foreach ($archive as $index => [$name, $game, $maxTeams, $teamIndexes]) {
+            $tournament = Tournament::factory()->maxTeams($maxTeams)->create([
+                'name' => $name,
+                'game' => $game,
+                'starts_at' => now()->subMonths(4 + $index),
+            ]);
+            $this->register($tournament, collect($teamIndexes)->map(fn (int $i) => $teams[$i]));
+            $this->brackets->generateBracket($tournament, SeedingMethod::Random);
+
+            for ($round = 1; $round <= log($maxTeams, 2); $round++) {
+                $this->playRound($tournament, $round);
+            }
+        }
+
+        $upcoming = [
+            ['Winter Major 2027', 'Counter-Strike 2', 16, range(0, 9)],
+            ['New Year Clash 2027', 'Dota 2', 8, [2, 4, 6, 8, 10]],
+            ['Open Qualifier 2027', 'Valorant', 32, []],
+        ];
+
+        foreach ($upcoming as $index => [$name, $game, $maxTeams, $teamIndexes]) {
+            $tournament = Tournament::factory()->maxTeams($maxTeams)->create([
+                'name' => $name,
+                'game' => $game,
+                'starts_at' => now()->addMonths(1 + $index),
+            ]);
+            $this->register($tournament, collect($teamIndexes)->map(fn (int $i) => $teams[$i]));
+        }
     }
 
     private function register(Tournament $tournament, iterable $teams): void

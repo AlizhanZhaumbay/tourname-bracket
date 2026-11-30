@@ -10,12 +10,14 @@ class UpdatePlayerRequest extends FormRequest
     public function rules(): array
     {
         $player = $this->route('player');
+        $required = $this->isMethod('PUT') ? 'required' : 'sometimes';
+        $present = $this->isMethod('PUT') ? 'present' : 'sometimes';
 
         return [
-            'team_id' => ['sometimes', 'nullable', 'integer', 'exists:teams,id'],
-            'nickname' => ['sometimes', 'required', 'string', 'max:30', Rule::unique('players', 'nickname')->ignore($player)],
-            'full_name' => ['sometimes', 'nullable', 'string', 'max:100'],
-            'role' => ['sometimes', 'nullable', 'string', 'max:30'],
+            'team_id' => [$present, 'nullable', 'integer', 'exists:teams,id'],
+            'nickname' => [$required, 'required', 'string', 'max:30', Rule::unique('players', 'nickname')->ignore($player)],
+            'full_name' => [$present, 'nullable', 'string', 'max:100'],
+            'role' => [$present, 'nullable', 'string', 'max:30'],
         ];
     }
 }

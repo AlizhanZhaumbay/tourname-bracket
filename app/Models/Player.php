@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['team_id', 'nickname', 'full_name', 'role'])]
+#[Fillable(['team_id', 'user_id', 'nickname', 'full_name', 'role'])]
 class Player extends Model
 {
     use HasFactory;
@@ -17,6 +17,11 @@ class Player extends Model
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     #[Scope]

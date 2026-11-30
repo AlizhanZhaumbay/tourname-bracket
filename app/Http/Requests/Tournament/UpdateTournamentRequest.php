@@ -9,11 +9,14 @@ class UpdateTournamentRequest extends StoreTournamentRequest
 {
     public function rules(): array
     {
+        $required = $this->isMethod('PUT') ? 'required' : 'sometimes';
+        $present = $this->isMethod('PUT') ? 'present' : 'sometimes';
+
         return [
-            'name' => ['sometimes', 'required', 'string', 'max:100'],
-            'game' => ['sometimes', 'required', 'string', 'max:50'],
-            'max_teams' => ['sometimes', 'required', 'integer', Rule::in(Tournament::ALLOWED_SIZES)],
-            'starts_at' => ['sometimes', 'nullable', 'date'],
+            'name' => [$required, 'required', 'string', 'max:100'],
+            'game' => [$required, 'required', 'string', 'max:50'],
+            'max_teams' => [$required, 'required', 'integer', Rule::in(Tournament::ALLOWED_SIZES)],
+            'starts_at' => [$present, 'nullable', 'date'],
         ];
     }
 }
