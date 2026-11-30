@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: secret
       POSTGRES_DB: tournament_bracket
     ports:
-      - "5432:5432"
+      - "${DB_HOST_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
@@ -16,6 +16,33 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  backend:
+    build: .
+    container_name: tournament_bracket_backend
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:${BACKEND_PORT:-8000}
+      LOG_CHANNEL: stderr
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: tournament_bracket
+      DB_USERNAME: tournament
+      DB_PASSWORD: secret
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    container_name: tournament_bracket_frontend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      - backend
 
 volumes:
   pgdata:
