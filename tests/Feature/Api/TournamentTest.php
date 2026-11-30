@@ -6,11 +6,13 @@ use App\Http\Resources\TournamentResource;
 use App\Models\Tournament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\AuthenticatesRequests;
 use Tests\Concerns\BuildsTournaments;
 use Tests\TestCase;
 
 class TournamentTest extends TestCase
 {
+    use AuthenticatesRequests;
     use BuildsTournaments;
     use RefreshDatabase;
 

@@ -9,11 +9,13 @@ use App\Models\Team;
 use App\Models\Tournament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\AuthenticatesRequests;
 use Tests\Concerns\BuildsTournaments;
 use Tests\TestCase;
 
 class TeamTest extends TestCase
 {
+    use AuthenticatesRequests;
     use BuildsTournaments;
     use RefreshDatabase;
 
@@ -80,6 +82,21 @@ class TeamTest extends TestCase
             ->assertJsonPath('data.country', 'DE');
 
         $this->patchJson("/api/teams/{$team->id}", ['tag' => 'OLD'])->assertOk();
+    }
+
+    #[Test]
+    public function put_replaces_the_whole_team(): void
+    {
+        $team = Team::factory()->create(['name' => 'Old', 'tag' => 'OLD', 'country' => 'DE']);
+
+        $this->putJson("/api/teams/{$team->id}", ['name' => 'New'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['tag', 'country']);
+
+        $this->putJson("/api/teams/{$team->id}", ['name' => 'New', 'tag' => 'NEW', 'country' => null])
+            ->assertOk()
+            ->assertJsonPath('data.tag', 'NEW')
+            ->assertJsonPath('data.country', null);
     }
 
     #[Test]

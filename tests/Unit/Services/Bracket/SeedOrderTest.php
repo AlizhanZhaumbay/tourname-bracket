@@ -19,6 +19,11 @@ class SeedOrderTest extends TestCase
         ];
     }
 
+    public static function bracketSizes(): array
+    {
+        return array_map(fn (array $case) => [$case[0]], self::sizes());
+    }
+
     #[Test]
     #[DataProvider('sizes')]
     public function it_builds_the_standard_seed_order(int $size, array $expected): void
@@ -27,7 +32,7 @@ class SeedOrderTest extends TestCase
     }
 
     #[Test]
-    #[DataProvider('sizes')]
+    #[DataProvider('bracketSizes')]
     public function top_two_seeds_are_in_opposite_halves(int $size): void
     {
         $order = (new SeedOrder)->forSize($size);
@@ -38,7 +43,7 @@ class SeedOrderTest extends TestCase
     }
 
     #[Test]
-    #[DataProvider('sizes')]
+    #[DataProvider('bracketSizes')]
     public function every_first_round_pair_sums_to_size_plus_one(int $size): void
     {
         foreach (array_chunk((new SeedOrder)->forSize($size), 2) as [$a, $b]) {

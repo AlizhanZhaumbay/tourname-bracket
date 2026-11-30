@@ -5,11 +5,13 @@ namespace Tests\Feature\Api;
 use App\Http\Resources\StandingResource;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\AuthenticatesRequests;
 use Tests\Concerns\BuildsTournaments;
 use Tests\TestCase;
 
 class StandingsTest extends TestCase
 {
+    use AuthenticatesRequests;
     use BuildsTournaments;
     use RefreshDatabase;
 

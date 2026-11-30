@@ -6,10 +6,12 @@ use App\Models\Tournament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\AuthenticatesRequests;
 use Tests\TestCase;
 
 class ErrorFormatTest extends TestCase
 {
+    use AuthenticatesRequests;
     use RefreshDatabase;
 
     public static function missingModels(): array

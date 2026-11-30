@@ -6,10 +6,12 @@ use App\Models\Player;
 use App\Models\Team;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Concerns\AuthenticatesRequests;
 use Tests\TestCase;
 
 class PlayerTest extends TestCase
 {
+    use AuthenticatesRequests;
     use RefreshDatabase;
 
     #[Test]
