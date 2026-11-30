@@ -6,6 +6,743 @@
     },
     "item": [
         {
+            "name": "Auth",
+            "description": "Sign up, log in, JWT and profile. All write requests in other folders use `Authorization: Bearer {{token}}` from the collection auth.",
+            "item": [
+                {
+                    "name": "Sign up",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/register",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "register"
+                            ]
+                        },
+                        "description": "Creates an account and returns the user with a JWT. Public.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"{{new_username}}\",\n    \"email\": \"{{new_email}}\",\n    \"password\": \"secret123\",\n    \"password_confirmation\": \"secret123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "201 Created",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/auth/register",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "register"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"username\": \"{{new_username}}\",\n    \"email\": \"{{new_email}}\",\n    \"password\": \"secret123\",\n    \"password_confirmation\": \"secret123\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "status": "Created",
+                            "code": 201,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"id\": 11,\n        \"username\": \"player_9347\",\n        \"email\": \"player_9347@example.com\",\n        \"player\": null,\n        \"created_at\": \"2026-11-30T12:15:37.000000Z\",\n        \"updated_at\": \"2026-11-30T12:15:37.000000Z\"\n    },\n    \"token\": {\n        \"access_token\": \"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL2F1dGgvcmVnaXN0ZXIiLCJpYXQiOjE3OTYwNDA5MzcsImV4cCI6MTc5NjA0ODEzNywibmJmIjoxNzk2MDQwOTM3LCJqdGkiOiI3Y2lQYkVWMERuT2k3VWhEIiwic3ViIjoiMTEiLCJwcnYiOiIyM2JkNWM4OTQ5ZjYwMGFkYjM5ZTcwMWM0MDA4NzJkYjdhNTk3NmY3IiwidXNlcm5hbWUiOiJwbGF5ZXJfOTM0NyJ9.AdSa1BflPIEWu5bhqWM_Nnm005grqxan1jIcFJGGL1E\",\n        \"token_type\": \"bearer\",\n        \"expires_in\": 7200\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const suffix = Date.now().toString().slice(-8);",
+                                    "pm.collectionVariables.set('new_username', 'player_' + suffix);",
+                                    "pm.collectionVariables.set('new_email', 'player_' + suffix + '@example.com');"
+                                ]
+                            }
+                        },
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 201', () => {",
+                                    "    pm.response.to.have.status(201);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Returns user and bearer token', () => {",
+                                    "    pm.expect(json.data.username).to.eql(pm.collectionVariables.get('new_username'));",
+                                    "    pm.expect(json.data).to.not.have.property('password');",
+                                    "    pm.expect(json.token.token_type).to.eql('bearer');",
+                                    "    pm.expect(json.token.access_token).to.be.a('string');",
+                                    "});",
+                                    "pm.collectionVariables.set('token', json.token.access_token);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Current user",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "me"
+                            ]
+                        },
+                        "description": "Returns the logged-in user and the linked player (one-to-one). Requires a token."
+                    },
+                    "response": [
+                        {
+                            "name": "200 OK",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/auth/me",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "me"
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"id\": 11,\n        \"username\": \"player_9347\",\n        \"email\": \"player_9347@example.com\",\n        \"player\": null,\n        \"created_at\": \"2026-11-30T12:15:37.000000Z\",\n        \"updated_at\": \"2026-11-30T12:15:37.000000Z\"\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', () => {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "pm.test('Returns the new user', () => {",
+                                    "    pm.expect(pm.response.json().data.email).to.eql(pm.collectionVariables.get('new_email'));",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Update username",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "me"
+                            ]
+                        },
+                        "description": "Changes the username of the logged-in user.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"{{new_username}}_x\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 OK",
+                            "originalRequest": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/auth/me",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "me"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"username\": \"{{new_username}}_x\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"id\": 11,\n        \"username\": \"player_9347_x\",\n        \"email\": \"player_9347@example.com\",\n        \"player\": null,\n        \"created_at\": \"2026-11-30T12:15:37.000000Z\",\n        \"updated_at\": \"2026-11-30T12:15:37.000000Z\"\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', () => {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "pm.test('Username is changed', () => {",
+                                    "    pm.expect(pm.response.json().data.username).to.eql(pm.collectionVariables.get('new_username') + '_x');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Change password",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/me/password",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "me",
+                                "password"
+                            ]
+                        },
+                        "description": "Changes the password. `current_password` must be correct.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"current_password\": \"secret123\",\n    \"password\": \"newsecret123\",\n    \"password_confirmation\": \"newsecret123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "204 No Content",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/auth/me/password",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "me",
+                                        "password"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"current_password\": \"secret123\",\n    \"password\": \"newsecret123\",\n    \"password_confirmation\": \"newsecret123\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "No Content",
+                            "code": 204,
+                            "_postman_previewlanguage": "json",
+                            "header": [],
+                            "body": ""
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 204', () => {",
+                                    "    pm.response.to.have.status(204);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Log in with new password",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Returns a new JWT. Public.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"{{new_email}}\",\n    \"password\": \"newsecret123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 OK",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/auth/login",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "login"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"email\": \"{{new_email}}\",\n    \"password\": \"newsecret123\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"id\": 11,\n        \"username\": \"player_9347_x\",\n        \"email\": \"player_9347@example.com\",\n        \"player\": null,\n        \"created_at\": \"2026-11-30T12:15:37.000000Z\",\n        \"updated_at\": \"2026-11-30T12:15:37.000000Z\"\n    },\n    \"token\": {\n        \"access_token\": \"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3OTYwNDA5MzgsImV4cCI6MTc5NjA0ODEzOCwibmJmIjoxNzk2MDQwOTM4LCJqdGkiOiJ1VWpOcWJleG5yMjl4VmI4Iiwic3ViIjoiMTEiLCJwcnYiOiIyM2JkNWM4OTQ5ZjYwMGFkYjM5ZTcwMWM0MDA4NzJkYjdhNTk3NmY3IiwidXNlcm5hbWUiOiJwbGF5ZXJfOTM0N194In0.2DbIcY-kQXlZi7gMArbBLv22wMb0zeotOWhUYV6lTqw\",\n        \"token_type\": \"bearer\",\n        \"expires_in\": 7200\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', () => {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "pm.collectionVariables.set('token', pm.response.json().token.access_token);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Log out",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/logout",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "logout"
+                            ]
+                        },
+                        "description": "Invalidates the current token (adds it to the blacklist)."
+                    },
+                    "response": [
+                        {
+                            "name": "204 No Content",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/auth/logout",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "logout"
+                                    ]
+                                }
+                            },
+                            "status": "No Content",
+                            "code": 204,
+                            "_postman_previewlanguage": "json",
+                            "header": [],
+                            "body": ""
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 204', () => {",
+                                    "    pm.response.to.have.status(204);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Token is invalid after logout",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "me"
+                            ]
+                        },
+                        "description": "The old token no longer works."
+                    },
+                    "response": [
+                        {
+                            "name": "401 Unauthorized",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/auth/me",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "me"
+                                    ]
+                                }
+                            },
+                            "status": "Unauthorized",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Unauthenticated.\"\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 401', () => {",
+                                    "    pm.response.to.have.status(401);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Log in as demo user",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Seeded demo account. The token is saved to `{{token}}` and used by all write requests below.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"demo@example.com\",\n    \"password\": \"password\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 OK",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/auth/login",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "login"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"email\": \"demo@example.com\",\n    \"password\": \"password\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"username\": \"demo\",\n        \"email\": \"demo@example.com\",\n        \"player\": {\n            \"id\": 1,\n            \"team_id\": 1,\n            \"nickname\": \"oledner\",\n            \"full_name\": \"Pedro Zulauf II\",\n            \"role\": \"Coach\",\n            \"is_free_agent\": false,\n            \"team\": {\n                \"id\": 1,\n                \"name\": \"Northern Wolves\",\n                \"tag\": \"NWLV\",\n                \"country\": \"SE\",\n                \"created_at\": \"2026-11-30T12:14:36.000000Z\",\n                \"updated_at\": \"2026-11-30T12:14:36.000000Z\"\n            },\n            \"created_at\": \"2026-11-30T12:14:36.000000Z\",\n            \"updated_at\": \"2026-11-30T12:14:36.000000Z\"\n        },\n        \"created_at\": \"2026-11-30T12:14:36.000000Z\",\n        \"updated_at\": \"2026-11-30T12:14:36.000000Z\"\n    },\n    \"token\": {\n        \"access_token\": \"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgwMDAvYXBpL2F1dGgvbG9naW4iLCJpYXQiOjE3OTYwNDA5MzgsImV4cCI6MTc5NjA0ODEzOCwibmJmIjoxNzk2MDQwOTM4LCJqdGkiOiJZQ3BUUU1GNmxPaFhmeGxGIiwic3ViIjoiMSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjciLCJ1c2VybmFtZSI6ImRlbW8ifQ.ix7ML7fHA13xP6CZhtab9rS0J8wqoi94UMw_B_lNm0o\",\n        \"token_type\": \"bearer\",\n        \"expires_in\": 7200\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', () => {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Demo user is linked to a player', () => {",
+                                    "    pm.expect(json.data.player).to.be.an('object');",
+                                    "});",
+                                    "pm.collectionVariables.set('token', json.token.access_token);"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Teams",
             "description": "Team CRUD, players of a team and match history.",
             "item": [
@@ -58,7 +795,10 @@
                                 }
                             ]
                         },
-                        "description": "Paginated list of teams. Filters: `search` (case-insensitive match on name or tag), `country` (ISO alpha-2). Pagination: `page`, `per_page` (1-100)."
+                        "description": "Paginated list of teams. Filters: `search` (case-insensitive match on name or tag), `country` (ISO alpha-2). Pagination: `page`, `per_page` (1-100).",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -249,7 +989,10 @@
                                 "{{team_id}}"
                             ]
                         },
-                        "description": "Returns a team with its players."
+                        "description": "Returns a team with its players.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -287,7 +1030,7 @@
                     ]
                 },
                 {
-                    "name": "Update team",
+                    "name": "Update team (PATCH)",
                     "event": [
                         {
                             "listen": "test",
@@ -385,6 +1128,107 @@
                                 }
                             ],
                             "body": "{\n    \"data\": {\n        \"id\": 17,\n        \"name\": \"Postman Pioneers Esports\",\n        \"tag\": \"PMP\",\n        \"country\": \"KZ\",\n        \"players\": [],\n        \"created_at\": \"2026-11-14T08:45:10.000000Z\",\n        \"updated_at\": \"2026-11-14T08:45:10.000000Z\"\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Replace team (PUT)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/teams/{{team_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "teams",
+                                "{{team_id}}"
+                            ]
+                        },
+                        "description": "Full update: `name`, `tag` and `country` must all be sent (`country` may be null). PATCH is the partial version.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Postman Pioneers Esports\",\n    \"tag\": \"PMP\",\n    \"country\": \"KZ\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 OK",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/teams/{{team_id}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "teams",
+                                        "{{team_id}}"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"name\": \"Postman Pioneers Esports\",\n    \"tag\": \"PMP\",\n    \"country\": \"KZ\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"id\": 17,\n        \"name\": \"Put Example Team 2\",\n        \"tag\": \"PUTY\",\n        \"country\": \"KZ\",\n        \"players\": [],\n        \"created_at\": \"2026-11-30T12:15:54.000000Z\",\n        \"updated_at\": \"2026-11-30T12:15:54.000000Z\"\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', () => {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "pm.test('All fields replaced', () => {",
+                                    "    const t = pm.response.json().data;",
+                                    "    pm.expect(t.tag).to.eql('PMP');",
+                                    "    pm.expect(t.country).to.eql('KZ');",
+                                    "});"
+                                ]
+                            }
                         }
                     ]
                 },
@@ -534,7 +1378,10 @@
                                 "players"
                             ]
                         },
-                        "description": "Paginated players of the team."
+                        "description": "Paginated players of the team.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -610,7 +1457,10 @@
                                 "matches"
                             ]
                         },
-                        "description": "Matches where the team plays as team1 or team2. Filters: `tournament_id`, `status` (pending, ready, completed, bye). Empty before the bracket is generated."
+                        "description": "Matches where the team plays as team1 or team2. Filters: `tournament_id`, `status` (pending, ready, completed, bye). Empty before the bracket is generated.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -696,7 +1546,10 @@
                                 }
                             ]
                         },
-                        "description": "Players without a team. Filters: `team_id`, `free_agent` (true/false)."
+                        "description": "Players without a team. Filters: `team_id`, `free_agent` (true/false).",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -780,7 +1633,10 @@
                                 }
                             ]
                         },
-                        "description": "Players filtered by `team_id`."
+                        "description": "Players filtered by `team_id`.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -859,7 +1715,10 @@
                                 "{{player_id}}"
                             ]
                         },
-                        "description": "Returns a player with their team (null for a free agent)."
+                        "description": "Returns a player with their team (null for a free agent).",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -1146,7 +2005,10 @@
                                 }
                             ]
                         },
-                        "description": "Paginated tournaments, newest first. Filters: `status` (draft, in_progress, completed), `game` (case-insensitive)."
+                        "description": "Paginated tournaments, newest first. Filters: `status` (draft, in_progress, completed), `game` (case-insensitive).",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -1332,7 +2194,10 @@
                                 "{{tournament_id}}"
                             ]
                         },
-                        "description": "Tournament with `teams_count` and `champion`."
+                        "description": "Tournament with `teams_count` and `champion`.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -1370,7 +2235,7 @@
                     ]
                 },
                 {
-                    "name": "Update tournament",
+                    "name": "Update tournament (PATCH)",
                     "event": [
                         {
                             "listen": "test",
@@ -1466,6 +2331,103 @@
                                 }
                             ],
                             "body": "{\n    \"data\": {\n        \"id\": 4,\n        \"name\": \"Postman Invitational\",\n        \"game\": \"Counter-Strike 2\",\n        \"max_teams\": 4,\n        \"status\": \"draft\",\n        \"teams_count\": 0,\n        \"champion_team_id\": null,\n        \"champion\": null,\n        \"starts_at\": \"2026-12-20T15:00:00.000000Z\",\n        \"created_at\": \"2026-11-14T08:45:10.000000Z\",\n        \"updated_at\": \"2026-11-14T08:45:11.000000Z\"\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Replace tournament (PUT)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/tournaments/{{tournament_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "tournaments",
+                                "{{tournament_id}}"
+                            ]
+                        },
+                        "description": "Full update of a draft tournament: all fields must be sent (`starts_at` may be null).",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Postman Invitational\",\n    \"game\": \"Counter-Strike 2\",\n    \"max_teams\": 4,\n    \"starts_at\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "200 OK",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/tournaments/{{tournament_id}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "tournaments",
+                                        "{{tournament_id}}"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"name\": \"Postman Invitational\",\n    \"game\": \"Counter-Strike 2\",\n    \"max_teams\": 4,\n    \"starts_at\": null\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"data\": {\n        \"id\": 11,\n        \"name\": \"Postman Invitational\",\n        \"game\": \"Counter-Strike 2\",\n        \"max_teams\": 4,\n        \"status\": \"draft\",\n        \"teams_count\": 0,\n        \"champion_team_id\": null,\n        \"champion\": null,\n        \"starts_at\": null,\n        \"created_at\": \"2026-11-30T12:15:54.000000Z\",\n        \"updated_at\": \"2026-11-30T12:15:54.000000Z\"\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', () => {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "pm.test('starts_at cleared', () => pm.expect(pm.response.json().data.starts_at).to.eql(null));"
+                                ]
+                            }
                         }
                     ]
                 }
@@ -2113,7 +3075,10 @@
                                 "teams"
                             ]
                         },
-                        "description": "Registered teams ordered by seed (teams without a seed last)."
+                        "description": "Registered teams ordered by seed (teams without a seed last).",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -2314,7 +3279,10 @@
                                 "bracket"
                             ]
                         },
-                        "description": "Bracket grouped by rounds. Round names are counted from the end: Final, Semifinal, Quarterfinal, Round of 16, Round of 32."
+                        "description": "Bracket grouped by rounds. Round names are counted from the end: Final, Semifinal, Quarterfinal, Round of 16, Round of 32.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -2400,7 +3368,10 @@
                                 }
                             ]
                         },
-                        "description": "Tournament matches filtered by `round` and `status`."
+                        "description": "Tournament matches filtered by `round` and `status`.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -2493,7 +3464,10 @@
                                 "{{match_id}}"
                             ]
                         },
-                        "description": "Match with teams and a link to the next match."
+                        "description": "Match with teams and a link to the next match.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -2978,7 +3952,10 @@
                                 "{{final_match_id}}"
                             ]
                         },
-                        "description": "Both finalists are placed, so the final is `ready`."
+                        "description": "Both finalists are placed, so the final is `ready`.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -3156,7 +4133,10 @@
                                 "{{tournament_id}}"
                             ]
                         },
-                        "description": "The tournament is completed and has a champion."
+                        "description": "The tournament is completed and has a champion.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -3234,7 +4214,10 @@
                                 "standings"
                             ]
                         },
-                        "description": "Placement (1, 2, \"3-4\", ...) and statistics. Byes are not counted. Sorted by placement, then by score difference."
+                        "description": "Placement (1, 2, \"3-4\", ...) and statistics. Byes are not counted. Sorted by placement, then by score difference.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -3320,7 +4303,10 @@
                                 }
                             ]
                         },
-                        "description": "Completed matches of the team in this tournament."
+                        "description": "Completed matches of the team in this tournament.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -3411,7 +4397,10 @@
                                 "999999"
                             ]
                         },
-                        "description": "Route model binding failure returns a readable message without class name or id."
+                        "description": "Route model binding failure returns a readable message without class name or id.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -3485,7 +4474,10 @@
                                 "999999"
                             ]
                         },
-                        "description": "The GameMatch model is reported as \"Match\"."
+                        "description": "The GameMatch model is reported as \"Match\".",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -3558,7 +4550,10 @@
                                 "unknown-endpoint"
                             ]
                         },
-                        "description": "Unknown URLs under /api also return JSON."
+                        "description": "Unknown URLs under /api also return JSON.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -4625,6 +5620,589 @@
                             "body": "{\n    \"message\": \"The max teams must be one of: 4, 8, 16, 32.\",\n    \"errors\": {\n        \"max_teams\": [\n            \"The max teams must be one of: 4, 8, 16, 32.\"\n        ]\n    }\n}"
                         }
                     ]
+                },
+                {
+                    "name": "401 Create team without token",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/teams",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "teams"
+                            ]
+                        },
+                        "description": "POST, PUT, PATCH and DELETE require a JWT.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"No Token\",\n    \"tag\": \"NOTK\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "401 Unauthorized",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/teams",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "teams"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"name\": \"No Token\",\n    \"tag\": \"NOTK\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "status": "Unauthorized",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Unauthenticated.\"\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 401', () => {",
+                                    "    pm.response.to.have.status(401);",
+                                    "});",
+                                    "pm.test('Message', () => pm.expect(pm.response.json().message).to.eql('Unauthenticated.'));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "401 Invalid token",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/teams/1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "teams",
+                                "1"
+                            ]
+                        },
+                        "description": "A broken or expired token is rejected.",
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "not-a-jwt",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "401 Unauthorized",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/teams/1",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "teams",
+                                        "1"
+                                    ]
+                                }
+                            },
+                            "status": "Unauthorized",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Unauthenticated.\"\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 401', () => {",
+                                    "    pm.response.to.have.status(401);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "401 Wrong login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"demo@example.com\",\n    \"password\": \"wrong-password\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "401 Unauthorized",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/auth/login",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "login"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"email\": \"demo@example.com\",\n    \"password\": \"wrong-password\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "status": "Unauthorized",
+                            "code": 401,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"Invalid email or password.\"\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 401', () => {",
+                                    "    pm.response.to.have.status(401);",
+                                    "});",
+                                    "pm.test('Message', () => pm.expect(pm.response.json().message).to.eql('Invalid email or password.'));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "422 Sign up with taken email",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/register",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "register"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"demo\",\n    \"email\": \"demo@example.com\",\n    \"password\": \"short\",\n    \"password_confirmation\": \"other\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "422 Unprocessable Content",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/auth/register",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "register"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"username\": \"demo\",\n    \"email\": \"demo@example.com\",\n    \"password\": \"short\",\n    \"password_confirmation\": \"other\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"The username has already been taken. (and 3 more errors)\",\n    \"errors\": {\n        \"username\": [\n            \"The username has already been taken.\"\n        ],\n        \"email\": [\n            \"The email has already been taken.\"\n        ],\n        \"password\": [\n            \"The password field must be at least 8 characters.\",\n            \"The password field confirmation does not match.\"\n        ]\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 422', () => {",
+                                    "    pm.response.to.have.status(422);",
+                                    "});",
+                                    "pm.test('Field errors', () => pm.expect(pm.response.json().errors).to.have.keys('username', 'email', 'password'));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "422 Wrong current password",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/me/password",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "me",
+                                "password"
+                            ]
+                        },
+                        "description": "",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"current_password\": \"wrong\",\n    \"password\": \"newsecret123\",\n    \"password_confirmation\": \"newsecret123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "422 Unprocessable Content",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/auth/me/password",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "me",
+                                        "password"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"current_password\": \"wrong\",\n    \"password\": \"newsecret123\",\n    \"password_confirmation\": \"newsecret123\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"The password is incorrect.\",\n    \"errors\": {\n        \"current_password\": [\n            \"The password is incorrect.\"\n        ]\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 422', () => {",
+                                    "    pm.response.to.have.status(422);",
+                                    "});",
+                                    "pm.test('current_password error', () => pm.expect(pm.response.json().errors).to.have.property('current_password'));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "422 PUT team without required fields",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/teams/1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "teams",
+                                "1"
+                            ]
+                        },
+                        "description": "PUT replaces the whole resource, so all fields must be sent.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Only Name\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": [
+                        {
+                            "name": "422 Unprocessable Content",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/teams/1",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "teams",
+                                        "1"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"name\": \"Only Name\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "status": "Unprocessable Content",
+                            "code": 422,
+                            "_postman_previewlanguage": "json",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"message\": \"The tag field is required. (and 1 more error)\",\n    \"errors\": {\n        \"tag\": [\n            \"The tag field is required.\"\n        ],\n        \"country\": [\n            \"The country field must be present.\"\n        ]\n    }\n}"
+                        }
+                    ],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 422', () => {",
+                                    "    pm.response.to.have.status(422);",
+                                    "});",
+                                    "pm.test('tag and country required', () => pm.expect(pm.response.json().errors).to.have.keys('tag', 'country'));"
+                                ]
+                            }
+                        }
+                    ]
                 }
             ]
         },
@@ -4864,7 +6442,10 @@
                                 "{{team_id}}"
                             ]
                         },
-                        "description": "The team no longer exists."
+                        "description": "The team no longer exists.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -4911,6 +6492,21 @@
             "type": "string"
         },
         {
+            "key": "token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "new_username",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "new_email",
+            "value": "",
+            "type": "string"
+        },
+        {
             "key": "team_id",
             "value": "",
             "type": "string"
@@ -4945,5 +6541,15 @@
             "value": "",
             "type": "string"
         }
-    ]
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{token}}",
+                "type": "string"
+            }
+        ]
+    }
 }
